@@ -1,0 +1,25 @@
+{
+  "name": "webflow-tools",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node ./dist/index.js",
+    "tsc": "tsc",
+    "tsc:watch": "tsc -w",
+    "sync:investors": "tsc && node./dist/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "webflow-api": "^3.3.4"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.2",
+    "dotenv": "^17.4.1",
+    "prettier": "^3.8.1",
+    "typescript": "^6.0.2"
+  }
+}
