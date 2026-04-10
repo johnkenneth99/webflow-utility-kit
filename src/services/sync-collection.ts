@@ -4,7 +4,11 @@ import type {
   CollectionItem,
   CollectionItemFieldData,
 } from "webflow-api/api/index.js";
-import { diffCollections } from "../utils/collections.js";
+import {
+  diffCollections,
+  getCategoryTable,
+  transformManagementCollection,
+} from "../utils/collections.js";
 import { createItems } from "./create-item.js";
 import { COLLECTIONS } from "../constants/collections.js";
 
@@ -20,15 +24,19 @@ export const syncCollection = async (
 ): Promise<void> => {
   const { collectionName, ...rest } = params;
 
+  console.log(`Syncing ${collectionName}`);
+
   switch (collectionName) {
     case COLLECTIONS.INVESTORS:
-      console.log(`Syncing ${collectionName}`);
       syncInvestorsCollection(rest);
+      break;
+
+    case COLLECTIONS.MANAGEMENT:
+      syncManagementCollection(rest);
       break;
 
     case COLLECTIONS.ATTACHMENTS:
     case COLLECTIONS.HISTORY_EVENTS:
-      console.log(`Syncing ${collectionName}`);
       syncCollectionDefault(rest);
       break;
 
@@ -118,7 +126,6 @@ const syncInvestorsCollection = async (
 
   // Match source schema to target schema.
   const transformedFieldDatas = diff
-    // .slice(0, 5)
     .sort((a, b) => (a.createdOn || "").localeCompare(b.createdOn || ""))
     .map(({ fieldData }) => {
       const sourceCategoryReferenceName =
@@ -149,23 +156,38 @@ const syncInvestorsCollection = async (
   });
 };
 
-const getCategoryTable = (params: {
-  items: CollectionItem[];
-  invert?: boolean;
-}): Record<string, string> => {
-  const { invert = false, items } = params;
+const syncManagementCollection = async (
+  params: Omit<SyncCollectionParams, "collectionName">,
+) => {
+  const { client, sourceCollectionId, targetCollectiondId } = params;
 
-  const table: Record<string, string> = {};
+  const [sourceManagementCollection, targetManagementCollection] =
+    await Promise.all([
+      getCollectionItems({
+        client,
+        collectionId: sourceCollectionId,
+        getAll: true,
+      }),
+      getCollectionItems({
+        client,
+        collectionId: targetCollectiondId,
+        getAll: true,
+      }),
+    ]);
 
-  for (const item of items) {
-    if (!item.id) continue;
+  const diff = diffCollections(
+    sourceManagementCollection.items,
+    targetManagementCollection.items,
+  );
 
-    if (invert) {
-      table[item.fieldData.name] = item.id;
-    } else {
-      table[item.id] = item.fieldData.name;
-    }
-  }
+  const transformedFieldDatas = await transformManagementCollection({
+    client,
+    items: diff,
+  });
 
-  return table;
+  createItems({
+    client,
+    collectionId: targetCollectiondId,
+    fieldData: transformedFieldDatas,
+  });
 };

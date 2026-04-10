@@ -7,9 +7,10 @@
     "tsc": "tsc",
     "tsc:watch": "tsc -w",
     "sync": "node ./dist/index.js",
-    "sync:investors": "node ./dist/sync-investors-collection.js",
+    "sync:investors": "node ./dist/sync-investors.js",
     "sync:attachments": "node ./dist/sync-attachments.js",
-    "sync:history-events": "node ./dist/sync-history-events.js"
+    "sync:history-events": "node ./dist/sync-history-events.js",
+    "sync:management": "node ./dist/sync-management.js"
   },
   "keywords": [],
   "author": "",
