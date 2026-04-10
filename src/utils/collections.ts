@@ -5,6 +5,14 @@ import type {
 import { getCollectionItems } from "../services/list-items.js";
 import type { WebflowClient } from "webflow-api";
 
+/**
+ * Compares two collections and returns items that exist in the source collection
+ * but are missing from the target collection, based on their unique slug.
+ *
+ * @param source - The source collection items to check.
+ * @param target - The target collection items to compare against.
+ * @returns An array of items present in source but not in target.
+ */
 export const diffCollections = (
   source?: CollectionItem[],
   target?: CollectionItem[],
@@ -32,9 +40,16 @@ export const diffCollections = (
 interface TransformManagementCollectionParams {
   /** The authenticated Webflow client instance used to execute the API request. */
   client: WebflowClient;
+  /** The items to transform. */
   items: CollectionItem[];
 }
 
+/**
+ * Transforms the source management collection items to target's management collection.
+ *
+ * @param params - The transformation parameters including the Webflow client and items to transform.
+ * @returns A promise that resolves to an array of transformed field data objects.
+ */
 export const transformManagementCollection = async (
   params: TransformManagementCollectionParams,
 ): Promise<CollectionItemFieldData[]> => {
@@ -83,10 +98,23 @@ export const transformManagementCollection = async (
   return transformedFieldDatas;
 };
 
-export const getCategoryTable = (params: {
+interface GetCategoryTableParams {
+  /** List of collection items to create a lookup table from. */
   items: CollectionItem[];
+  /** Optional invert flag. */
   invert?: boolean;
-}): Record<string, string> => {
+}
+
+/**
+ * Creates a lookup table from a list of collection items.
+ * By default, maps item IDs to their names. If inverted, maps names to IDs.
+ *
+ * @param {GetCategoryTableParams} params - Parameters including the items and an optional invert flag.
+ * @returns A record mapping strings to strings (either ID to Name or Name to ID).
+ */
+export const getCategoryTable = (
+  params: GetCategoryTableParams,
+): Record<string, string> => {
   const { invert = false, items } = params;
 
   const table: Record<string, string> = {};
