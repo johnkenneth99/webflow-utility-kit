@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "translate": "node ./dist/index.js translate",
     "tsc": "tsc",
     "tsc:watch": "tsc -w",
     "sync:investors": "node ./dist/sync-investors.js",
